@@ -191,7 +191,6 @@ a { color: inherit; text-decoration: none; }
   gap: 12px;
   padding: 10px 18px;
   cursor: pointer;
-  border-radius: 0;
   color: var(--text-secondary);
   font-size: 14px;
   font-weight: 500;
@@ -200,7 +199,18 @@ a { color: inherit; text-decoration: none; }
   margin: 2px 8px;
   border-radius: var(--radius-sm);
   white-space: nowrap;
+  overflow: hidden;
 }
+
+/* collapsed: centre icons, hide overflow text */
+.sidebar.collapsed .nav-item {
+  justify-content: center;
+  padding: 10px 0;
+  margin: 2px 6px;
+  gap: 0;
+}
+
+.sidebar.collapsed .nav-item.active::before { display: none; }
 
 .nav-item:hover {
   background: var(--bg-card);
@@ -828,6 +838,17 @@ select.form-control { cursor: pointer; }
   font-weight: 700;
   font-size: 13px;
   flex-shrink: 0;
+}
+
+/* ========== PRINT / PDF EXPORT ========== */
+@media print {
+  .sidebar, .topbar, .section-header .btn, button { display: none !important; }
+  .app-layout { display: block; }
+  .main-content { margin-left: 0 !important; }
+  .page-body { padding: 0; }
+  .card { break-inside: avoid; border: 1px solid #ccc; }
+  body { background: #fff; color: #000; }
+  .badge { border: 1px solid #999; }
 }
 
 /* ========== RESPONSIVE ========== */

@@ -1,22 +1,131 @@
 import React, { useState } from 'react';
 import { 
-  LuStore, 
-  LuUsers, 
-  LuMapPin, 
-  LuPhone, 
-  LuMail, 
-  LuClock, 
-  LuPlus, 
-  LuPencil, 
-  LuTrash2, 
-  LuChevronRight,
-  LuSearch
+  LuStore, LuUsers, LuMapPin, LuPhone, LuMail, LuClock, LuPlus,
+  LuPencil, LuSearch, LuX, LuToggleLeft, LuToggleRight
 } from 'react-icons/lu';
-import { DEMO_BRANCHES, DEMO_STAFF, fmt } from '../data/demo';
+import { useAppData } from '../context/AppDataContext';
+import { fmt } from '../data/demo';
 
+// ── Reusable Modal ─────────────────────────────────────────────
+const Modal = ({ title, onClose, children }) => (
+  <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)', zIndex: 1000,
+    display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(4px)' }}
+    onClick={onClose}>
+    <div className="card" style={{ width: '90%', maxWidth: '500px', padding: '28px', maxHeight: '90vh', overflowY: 'auto' }}
+      onClick={e => e.stopPropagation()}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px' }}>
+        <h2 style={{ fontSize: '20px', fontWeight: '800' }}>{title}</h2>
+        <button style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }} onClick={onClose}><LuX size={22} /></button>
+      </div>
+      {children}
+    </div>
+  </div>
+);
+
+// ── Branch Form ────────────────────────────────────────────────
+const emptyBranch = { name: '', address: '', phone: '', hours: '', manager: '' };
+
+const BranchForm = ({ initial, onSave, onClose }) => {
+  const [form, setForm] = useState(initial || emptyBranch);
+  const f = (k) => (e) => setForm(p => ({ ...p, [k]: e.target.value }));
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!form.name) return;
+    onSave(form);
+    onClose();
+  };
+
+  return (
+    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div><label className="form-label">Branch Name *</label>
+        <input className="form-control" placeholder="e.g. Chilonzor" required value={form.name} onChange={f('name')} /></div>
+      <div><label className="form-label">Address</label>
+        <input className="form-control" placeholder="Street address" value={form.address} onChange={f('address')} /></div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+        <div><label className="form-label">Phone</label>
+          <input className="form-control" placeholder="+998 71 ..." value={form.phone} onChange={f('phone')} /></div>
+        <div><label className="form-label">Working Hours</label>
+          <input className="form-control" placeholder="09:00–23:00" value={form.hours} onChange={f('hours')} /></div>
+      </div>
+      <div><label className="form-label">Manager Name</label>
+        <input className="form-control" placeholder="Manager name" value={form.manager} onChange={f('manager')} /></div>
+      <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
+        <button type="button" className="btn btn-secondary" style={{ flex: 1 }} onClick={onClose}>Cancel</button>
+        <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>Save Branch</button>
+      </div>
+    </form>
+  );
+};
+
+// ── Staff Form ─────────────────────────────────────────────────
+const emptyStaff = { name: '', role: 'Operator', branch: '', email: '', phone: '' };
+const ROLES = ['Admin', 'Manager', 'Operator', 'Cashier'];
+
+const StaffForm = ({ initial, branches, onSave, onClose }) => {
+  const [form, setForm] = useState(initial || emptyStaff);
+  const f = (k) => (e) => setForm(p => ({ ...p, [k]: e.target.value }));
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!form.name) return;
+    onSave(form);
+    onClose();
+  };
+
+  return (
+    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div><label className="form-label">Full Name *</label>
+        <input className="form-control" placeholder="Full name" required value={form.name} onChange={f('name')} /></div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+        <div><label className="form-label">Role</label>
+          <select className="form-control" value={form.role} onChange={f('role')}>
+            {ROLES.map(r => <option key={r}>{r}</option>)}
+          </select>
+        </div>
+        <div><label className="form-label">Branch</label>
+          <select className="form-control" value={form.branch} onChange={f('branch')}>
+            <option value="">All Branches</option>
+            {branches.map(b => <option key={b.id}>{b.name}</option>)}
+          </select>
+        </div>
+      </div>
+      <div><label className="form-label">Email</label>
+        <input className="form-control" type="email" placeholder="email@example.com" value={form.email} onChange={f('email')} /></div>
+      <div><label className="form-label">Phone</label>
+        <input className="form-control" placeholder="+998 90 ..." value={form.phone} onChange={f('phone')} /></div>
+      <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
+        <button type="button" className="btn btn-secondary" style={{ flex: 1 }} onClick={onClose}>Cancel</button>
+        <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>Save Staff</button>
+      </div>
+    </form>
+  );
+};
+
+// ── Main Component ─────────────────────────────────────────────
 const Branches = () => {
+  const { branches, staff, addBranch, updateBranch, toggleBranchStatus, addStaff, updateStaff, toggleStaffStatus } = useAppData();
   const [activeTab, setActiveTab] = useState('branches');
   const [search, setSearch] = useState('');
+
+  // modal states
+  const [showAddBranch, setShowAddBranch] = useState(false);
+  const [editBranch, setEditBranch] = useState(null);
+  const [showAddStaff, setShowAddStaff] = useState(false);
+  const [editStaff, setEditStaff] = useState(null);
+
+  const filteredBranches = branches.filter(b => b.name.toLowerCase().includes(search.toLowerCase()));
+  const filteredStaff = staff.filter(s =>
+    s.name.toLowerCase().includes(search.toLowerCase()) ||
+    (s.role || '').toLowerCase().includes(search.toLowerCase())
+  );
+
+  const tabStyle = (tab) => ({
+    padding: '16px 20px', background: 'none', border: 'none', cursor: 'pointer',
+    borderBottom: activeTab === tab ? '2px solid var(--brand-primary)' : '2px solid transparent',
+    color: activeTab === tab ? 'var(--brand-primary)' : 'var(--text-secondary)',
+    fontWeight: '700', fontSize: '14px', display: 'flex', alignItems: 'center', gap: '8px'
+  });
 
   return (
     <div className="page-body">
@@ -25,68 +134,34 @@ const Branches = () => {
           <h2 className="section-title">Branches & Staff</h2>
           <p className="section-subtitle">Manage physical locations and your team members</p>
         </div>
-        <button className="btn btn-primary">
+        <button className="btn btn-primary" onClick={() => activeTab === 'branches' ? setShowAddBranch(true) : setShowAddStaff(true)}>
           <LuPlus /> {activeTab === 'branches' ? 'Add Branch' : 'Add Staff'}
         </button>
       </div>
 
+      {/* Tabs + Search */}
       <div className="card mb-24" style={{ padding: '0', overflow: 'hidden' }}>
         <div style={{ display: 'flex', borderBottom: '1px solid var(--border-color)', padding: '0 16px' }}>
-          <button 
-            onClick={() => setActiveTab('branches')}
-            style={{ 
-              padding: '16px 20px', 
-              background: 'none', 
-              border: 'none', 
-              borderBottom: activeTab === 'branches' ? '2px solid var(--brand-primary)' : '2px solid transparent',
-              color: activeTab === 'branches' ? 'var(--brand-primary)' : 'var(--text-secondary)',
-              fontWeight: '700',
-              fontSize: '14px',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px'
-            }}
-          >
-            <LuStore size={18} /> Branches
+          <button style={tabStyle('branches')} onClick={() => setActiveTab('branches')}>
+            <LuStore size={18} /> Branches ({branches.length})
           </button>
-          <button 
-            onClick={() => setActiveTab('staff')}
-            style={{ 
-              padding: '16px 20px', 
-              background: 'none', 
-              border: 'none', 
-              borderBottom: activeTab === 'staff' ? '2px solid var(--brand-primary)' : '2px solid transparent',
-              color: activeTab === 'staff' ? 'var(--brand-primary)' : 'var(--text-secondary)',
-              fontWeight: '700',
-              fontSize: '14px',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px'
-            }}
-          >
-            <LuUsers size={18} /> Staff Members
+          <button style={tabStyle('staff')} onClick={() => setActiveTab('staff')}>
+            <LuUsers size={18} /> Staff Members ({staff.length})
           </button>
         </div>
-
         <div style={{ padding: '16px' }}>
           <div style={{ position: 'relative' }}>
             <LuSearch style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-            <input 
-              className="form-control" 
-              placeholder={`Search ${activeTab}...`}
-              style={{ paddingLeft: '40px' }}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
+            <input className="form-control" placeholder={`Search ${activeTab}...`} style={{ paddingLeft: '40px' }}
+              value={search} onChange={e => setSearch(e.target.value)} />
           </div>
         </div>
       </div>
 
-      {activeTab === 'branches' ? (
+      {/* Branches grid */}
+      {activeTab === 'branches' && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: '20px' }}>
-          {DEMO_BRANCHES.filter(b => b.name.toLowerCase().includes(search.toLowerCase())).map(branch => (
+          {filteredBranches.map(branch => (
             <div key={branch.id} className="card" style={{ padding: '24px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '20px' }}>
                 <div style={{ display: 'flex', gap: '16px' }}>
@@ -98,35 +173,66 @@ const Branches = () => {
                     <span className={`badge badge-${branch.status === 'active' ? 'success' : 'danger'}`} style={{ marginTop: '4px' }}>{branch.status}</span>
                   </div>
                 </div>
-                <button style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}><LuPencil /></button>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}
+                    title="Edit" onClick={() => setEditBranch(branch)}><LuPencil size={16} /></button>
+                  <button style={{ background: 'none', border: 'none', cursor: 'pointer',
+                    color: branch.status === 'active' ? 'var(--color-success)' : 'var(--color-danger)' }}
+                    title={branch.status === 'active' ? 'Deactivate' : 'Activate'}
+                    onClick={() => toggleBranchStatus(branch.id)}>
+                    {branch.status === 'active' ? <LuToggleRight size={20} /> : <LuToggleLeft size={20} />}
+                  </button>
+                </div>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '24px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', color: 'var(--text-secondary)' }}>
-                  <LuMapPin size={16} color="var(--brand-primary)" /> {branch.address}
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', color: 'var(--text-secondary)' }}>
-                  <LuPhone size={16} color="var(--brand-primary)" /> {branch.phone}
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', color: 'var(--text-secondary)' }}>
-                  <LuClock size={16} color="var(--brand-primary)" /> {branch.hours}
-                </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '20px' }}>
+                {branch.address && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', color: 'var(--text-secondary)' }}>
+                    <LuMapPin size={16} color="var(--brand-primary)" /> {branch.address}
+                  </div>
+                )}
+                {branch.phone && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', color: 'var(--text-secondary)' }}>
+                    <LuPhone size={16} color="var(--brand-primary)" /> {branch.phone}
+                  </div>
+                )}
+                {branch.hours && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', color: 'var(--text-secondary)' }}>
+                    <LuClock size={16} color="var(--brand-primary)" /> {branch.hours}
+                  </div>
+                )}
+                {branch.manager && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', color: 'var(--text-secondary)' }}>
+                    <LuUsers size={16} color="var(--brand-primary)" /> {branch.manager}
+                  </div>
+                )}
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', padding: '16px', background: 'var(--bg-input)', borderRadius: 'var(--radius-md)' }}>
                 <div>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>TODAY'S ORDERS</div>
-                  <div style={{ fontSize: '18px', fontWeight: '800' }}>{branch.orders_today}</div>
+                  <div style={{ fontSize: '18px', fontWeight: '800' }}>{branch.orders_today || 0}</div>
                 </div>
                 <div>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>TODAY'S REVENUE</div>
-                  <div style={{ fontSize: '18px', fontWeight: '800', color: 'var(--color-success)' }}>{fmt.currency(branch.revenue_today).replace(" so'm", "")}</div>
+                  <div style={{ fontSize: '18px', fontWeight: '800', color: 'var(--color-success)' }}>
+                    {fmt.currency(branch.revenue_today || 0).replace(" so'm", "")}
+                  </div>
                 </div>
               </div>
             </div>
           ))}
+          {filteredBranches.length === 0 && (
+            <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '60px', color: 'var(--text-muted)' }}>
+              <LuStore size={40} style={{ marginBottom: '12px', opacity: 0.4 }} />
+              <div>No branches found</div>
+            </div>
+          )}
         </div>
-      ) : (
+      )}
+
+      {/* Staff table */}
+      {activeTab === 'staff' && (
         <div className="card" style={{ padding: '0', overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
@@ -140,33 +246,70 @@ const Branches = () => {
               </tr>
             </thead>
             <tbody>
-              {DEMO_STAFF.filter(s => s.name.toLowerCase().includes(search.toLowerCase())).map(staff => (
-                <tr key={staff.id} style={{ borderBottom: '1px solid var(--border-color)', fontSize: '14px' }}>
+              {filteredStaff.map(s => (
+                <tr key={s.id} style={{ borderBottom: '1px solid var(--border-color)', fontSize: '14px' }}>
                   <td style={{ padding: '16px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                      <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'var(--bg-input)', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: '700' }}>{staff.avatar}</div>
+                      <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'linear-gradient(135deg,#FF6B35,#a855f7)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: '700', color: 'white', flexShrink: 0 }}>
+                        {s.name.charAt(0)}
+                      </div>
                       <div>
-                        <div style={{ fontWeight: '600' }}>{staff.name}</div>
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Joined {staff.joined}</div>
+                        <div style={{ fontWeight: '600' }}>{s.name}</div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Joined {s.joined || '—'}</div>
                       </div>
                     </div>
                   </td>
-                  <td style={{ padding: '16px' }}><span className="badge badge-info">{staff.role}</span></td>
-                  <td style={{ padding: '16px' }}>{staff.branch}</td>
+                  <td style={{ padding: '16px' }}><span className="badge badge-info">{s.role}</span></td>
+                  <td style={{ padding: '16px' }}>{s.branch || 'All Branches'}</td>
                   <td style={{ padding: '16px' }}>
-                    <div style={{ fontSize: '12px' }}><LuMail size={12} /> {staff.email}</div>
-                    <div style={{ fontSize: '12px', marginTop: '2px' }}><LuPhone size={12} /> {staff.phone}</div>
+                    {s.email && <div style={{ fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px' }}><LuMail size={12} /> {s.email}</div>}
+                    {s.phone && <div style={{ fontSize: '12px', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}><LuPhone size={12} /> {s.phone}</div>}
                   </td>
-                  <td style={{ padding: '16px' }}><span className={`badge badge-${staff.status === 'active' ? 'success' : 'danger'}`}>{staff.status}</span></td>
                   <td style={{ padding: '16px' }}>
-                    <button style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', marginRight: '10px' }}><LuPencil size={16} /></button>
-                    <button style={{ background: 'none', border: 'none', color: 'var(--color-danger)', cursor: 'pointer' }}><LuTrash2 size={16} /></button>
+                    <span className={`badge badge-${s.status === 'active' ? 'success' : 'danger'}`}>{s.status}</span>
+                  </td>
+                  <td style={{ padding: '16px' }}>
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <button style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}
+                        title="Edit" onClick={() => setEditStaff(s)}><LuPencil size={16} /></button>
+                      <button style={{ background: 'none', border: 'none', cursor: 'pointer',
+                        color: s.status === 'active' ? 'var(--color-success)' : 'var(--color-danger)' }}
+                        title={s.status === 'active' ? 'Deactivate' : 'Activate'}
+                        onClick={() => toggleStaffStatus(s.id)}>
+                        {s.status === 'active' ? <LuToggleRight size={20} /> : <LuToggleLeft size={20} />}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          {filteredStaff.length === 0 && (
+            <div style={{ textAlign: 'center', padding: '48px', color: 'var(--text-muted)' }}>No staff members found</div>
+          )}
         </div>
+      )}
+
+      {/* Modals */}
+      {showAddBranch && (
+        <Modal title="Add New Branch" onClose={() => setShowAddBranch(false)}>
+          <BranchForm onSave={addBranch} onClose={() => setShowAddBranch(false)} />
+        </Modal>
+      )}
+      {editBranch && (
+        <Modal title="Edit Branch" onClose={() => setEditBranch(null)}>
+          <BranchForm initial={editBranch} onSave={(data) => updateBranch(editBranch.id, data)} onClose={() => setEditBranch(null)} />
+        </Modal>
+      )}
+      {showAddStaff && (
+        <Modal title="Add Staff Member" onClose={() => setShowAddStaff(false)}>
+          <StaffForm branches={branches} onSave={addStaff} onClose={() => setShowAddStaff(false)} />
+        </Modal>
+      )}
+      {editStaff && (
+        <Modal title="Edit Staff Member" onClose={() => setEditStaff(null)}>
+          <StaffForm initial={editStaff} branches={branches} onSave={(data) => updateStaff(editStaff.id, data)} onClose={() => setEditStaff(null)} />
+        </Modal>
       )}
     </div>
   );

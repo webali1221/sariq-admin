@@ -1,12 +1,10 @@
 import React from 'react';
 import { 
-  LuTrendingUp, 
   LuShoppingBag, 
   LuUsers, 
   LuStore, 
   LuDollarSign,
-  LuClock,
-  LuChevronRight
+  LuClock
 } from 'react-icons/lu';
 import { 
   Chart as ChartJS, 
@@ -21,14 +19,17 @@ import {
   LineElement, 
   Filler 
 } from 'chart.js';
-import { Bar, Doughnut, Line } from 'react-chartjs-2';
-import { DEMO_ORDERS, DEMO_BRANCHES, DEMO_PRODUCTS, fmt } from '../data/demo';
+import { Bar, Doughnut } from 'react-chartjs-2';
+import { useAppData } from '../context/AppDataContext';
+import { fmt } from '../data/demo';
 
 ChartJS.register(
   CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, ArcElement, PointElement, LineElement, Filler
 );
 
 const Dashboard = () => {
+  const { products, orders, branches, staff } = useAppData();
+
   const chartOptions = {
     responsive: true,
     maintainAspectRatio: false,
@@ -51,14 +52,23 @@ const Dashboard = () => {
     }]
   };
 
+  const activeBranches = branches.filter(b => b.status === 'active');
   const donutData = {
-    labels: ['Yunusabad', 'Chilonzor', 'Mirzo Ulugbek', 'Shayxontohur'],
+    labels: activeBranches.map(b => b.name),
     datasets: [{
-      data: [45, 30, 20, 5],
-      backgroundColor: ['#FF6B35', '#3b82f6', '#a855f7', '#f59e0b'],
+      data: activeBranches.map(b => b.revenue_today || 1),
+      backgroundColor: ['#FF6B35', '#3b82f6', '#a855f7', '#f59e0b', '#22c55e'],
       borderWidth: 0,
     }]
   };
+
+  const todayRevenue = orders.reduce((sum, o) => sum + (o.total || 0), 0);
+  const todayOrders = orders.length;
+  const activeStaff = staff.filter(s => s.status === 'active').length;
+
+  const topProducts = [...products]
+    .sort((a, b) => (b.sold_today || 0) - (a.sold_today || 0))
+    .slice(0, 4);
 
   return (
     <div className="page-body">
@@ -75,7 +85,7 @@ const Dashboard = () => {
           <div className="stat-icon" style={{ background: 'rgba(255,107,53,0.1)', color: '#FF6B35' }}><LuShoppingBag /></div>
           <div className="stat-info">
             <div className="stat-label">Today's Orders</div>
-            <div className="stat-value">147</div>
+            <div className="stat-value">{todayOrders}</div>
             <div className="badge badge-success">↑ 12%</div>
           </div>
         </div>
@@ -83,7 +93,7 @@ const Dashboard = () => {
           <div className="stat-icon" style={{ background: 'rgba(34,197,94,0.1)', color: '#22c55e' }}><LuDollarSign /></div>
           <div className="stat-info">
             <div className="stat-label">Revenue Today</div>
-            <div className="stat-value">{fmt.currency(12450000).replace(" so'm", "")}</div>
+            <div className="stat-value">{fmt.currency(todayRevenue).replace(" so'm", "")}</div>
             <div className="badge badge-success">↑ 8%</div>
           </div>
         </div>
@@ -91,16 +101,18 @@ const Dashboard = () => {
           <div className="stat-icon" style={{ background: 'rgba(59,130,246,0.1)', color: '#3b82f6' }}><LuStore /></div>
           <div className="stat-info">
             <div className="stat-label">Active Branches</div>
-            <div className="stat-value">3 / 4</div>
-            <div className="badge badge-danger">1 Offline</div>
+            <div className="stat-value">{activeBranches.length} / {branches.length}</div>
+            {branches.length - activeBranches.length > 0
+              ? <div className="badge badge-danger">{branches.length - activeBranches.length} Offline</div>
+              : <div className="badge badge-success">All Online</div>}
           </div>
         </div>
         <div className="card stat-card">
           <div className="stat-icon" style={{ background: 'rgba(168,85,247,0.1)', color: '#a855f7' }}><LuUsers /></div>
           <div className="stat-info">
             <div className="stat-label">Total Staff</div>
-            <div className="stat-value">32</div>
-            <div className="badge badge-info">2 New</div>
+            <div className="stat-value">{activeStaff}</div>
+            <div className="badge badge-info">{staff.length} Total</div>
           </div>
         </div>
       </div>
@@ -116,9 +128,14 @@ const Dashboard = () => {
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px' }}>
             <h3 style={{ fontSize: '16px', fontWeight: '700' }}>Revenue by Branch</h3>
-            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>This Month</span>
+            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Today</span>
           </div>
-          <div style={{ height: '300px' }}><Doughnut data={donutData} options={{ ...chartOptions, cutout: '65%' }} /></div>
+          <div style={{ height: '300px' }}>
+            {activeBranches.length > 0
+              ? <Doughnut data={donutData} options={{ ...chartOptions, cutout: '65%' }} />
+              : <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--text-muted)' }}>No branch data yet</div>
+            }
+          </div>
         </div>
       </div>
 
@@ -126,7 +143,6 @@ const Dashboard = () => {
         <div className="card">
           <div className="card-header" style={{ marginBottom: '20px', display: 'flex', justifyContent: 'space-between' }}>
             <h3 style={{ fontSize: '16px', fontWeight: '700' }}>Recent Orders</h3>
-            <button className="btn-ghost" style={{ background: 'none', border: 'none', color: 'var(--brand-primary)', fontSize: '12px', cursor: 'pointer' }}>View All</button>
           </div>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -139,13 +155,13 @@ const Dashboard = () => {
                 </tr>
               </thead>
               <tbody>
-                {DEMO_ORDERS.slice(0, 5).map(order => (
+                {orders.slice(0, 5).map(order => (
                   <tr key={order.id} style={{ borderBottom: '1px solid var(--border-color)', fontSize: '14px' }}>
                     <td style={{ padding: '12px', fontWeight: '600' }}>#{order.id.split('-')[1]}</td>
                     <td style={{ padding: '12px' }}>{order.customer}</td>
                     <td style={{ padding: '12px', fontWeight: '600' }}>{fmt.currency(order.total)}</td>
                     <td style={{ padding: '12px' }}>
-                      <span className={`badge badge-${order.status === 'delivered' ? 'success' : order.status === 'preparing' ? 'warning' : 'info'}`}>
+                      <span className={`badge badge-${order.status === 'delivered' ? 'success' : order.status === 'preparing' ? 'warning' : order.status === 'cancelled' ? 'danger' : 'info'}`}>
                         {order.status}
                       </span>
                     </td>
@@ -153,21 +169,34 @@ const Dashboard = () => {
                 ))}
               </tbody>
             </table>
+            {orders.length === 0 && (
+              <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)' }}>No orders yet</div>
+            )}
           </div>
         </div>
+
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px' }}>
             <h3 style={{ fontSize: '16px', fontWeight: '700' }}>Top Products</h3>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {DEMO_PRODUCTS.sort((a, b) => b.sold_today - a.sold_today).slice(0, 4).map(product => (
+            {topProducts.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                <div style={{ fontSize: '32px', marginBottom: '8px' }}>🍕</div>
+                <div>No products added yet</div>
+                <div style={{ fontSize: '12px', marginTop: '4px' }}>Add products from the Products page</div>
+              </div>
+            ) : topProducts.map(product => (
               <div key={product.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', background: 'var(--bg-input)', borderRadius: 'var(--radius-md)' }}>
-                <div style={{ fontSize: '24px' }}>🍕</div>
+                {product.image
+                  ? <img src={product.image} alt={product.name} style={{ width: '40px', height: '40px', borderRadius: '8px', objectFit: 'cover', flexShrink: 0 }} />
+                  : <div style={{ width: '40px', height: '40px', borderRadius: '8px', background: 'var(--bg-card)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', flexShrink: 0 }}>🍕</div>
+                }
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: '14px', fontWeight: '600' }}>{product.name}</div>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{product.sold_today} sold today</div>
                 </div>
-                <div style={{ fontWeight: '700', color: 'var(--color-success)' }}>{fmt.currency(product.price * product.sold_today).replace(" so'm", "")}</div>
+                <div style={{ fontWeight: '700', color: 'var(--color-success)' }}>{fmt.currency(product.price)}</div>
               </div>
             ))}
           </div>

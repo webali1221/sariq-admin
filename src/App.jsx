@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { AppDataProvider } from './context/AppDataContext';
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
 import Login from './pages/Login';
@@ -50,7 +51,9 @@ const App = () => {
   return (
     <Router>
       <AuthProvider>
-        <AppContent />
+        <AppDataProvider>
+          <AppContent />
+        </AppDataProvider>
       </AuthProvider>
     </Router>
   );

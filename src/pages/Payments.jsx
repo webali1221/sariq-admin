@@ -1,19 +1,46 @@
 import React, { useState } from 'react';
 import { 
-  LuDollarSign, 
-  LuCreditCard, 
-  LuWallet, 
-  LuRefreshCw, 
-  LuArrowUpRight, 
-  LuArrowDownLeft, 
-  LuSearch, 
-  LuDownload,
-  LuExternalLink
+  LuDollarSign, LuCreditCard, LuWallet, LuRefreshCw,
+  LuArrowUpRight, LuSearch, LuDownload
 } from 'react-icons/lu';
-import { DEMO_PAYMENTS, DEMO_BRANCHES, fmt } from '../data/demo';
+import { useAppData } from '../context/AppDataContext';
+import { fmt } from '../data/demo';
+
+const exportCSV = (payments) => {
+  const headers = ['Payment ID', 'Order ID', 'Branch', 'Amount (UZS)', 'Method', 'Status', 'Date'];
+  const rows = payments.map(p => [
+    p.id, p.order, p.branch, p.amount, p.method, p.status,
+    `${fmt.date(p.date)} ${fmt.time(p.date)}`
+  ]);
+
+  const csv = [headers, ...rows]
+    .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+    .join('\n');
+
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `sariq-payments-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+};
 
 const Payments = () => {
+  const { payments, branches } = useAppData();
   const [search, setSearch] = useState('');
+
+  const filtered = payments.filter(p =>
+    p.id.toLowerCase().includes(search.toLowerCase()) ||
+    p.order.toLowerCase().includes(search.toLowerCase()) ||
+    p.branch.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const totalRevenue = payments.filter(p => p.status === 'success').reduce((s, p) => s + p.amount, 0);
+  const onlineTotal = payments.filter(p => p.status === 'success' && p.method !== 'Cash').reduce((s, p) => s + p.amount, 0);
+  const refundTotal = payments.filter(p => p.status === 'refunded').reduce((s, p) => s + p.amount, 0);
+
+  const activeBranches = branches.filter(b => b.status === 'active');
 
   return (
     <div className="page-body">
@@ -22,16 +49,18 @@ const Payments = () => {
           <h2 className="section-title">Payments & Accounting</h2>
           <p className="section-subtitle">Monitor transactions and branch revenue</p>
         </div>
-        <button className="btn btn-primary"><LuDownload /> Export Report</button>
+        <button className="btn btn-primary" onClick={() => exportCSV(payments)}>
+          <LuDownload /> Export Report
+        </button>
       </div>
 
       <div className="stat-grid">
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
-            <span style={{ fontSize: '13px', color: 'var(--text-secondary)', fontWeight: '600' }}>TOTAL REVENUE (TODAY)</span>
-            <span style={{ color: 'var(--color-success)', fontSize: '12px' }}>+14.2% ↑</span>
+            <span style={{ fontSize: '13px', color: 'var(--text-secondary)', fontWeight: '600' }}>TOTAL REVENUE</span>
+            <span style={{ color: 'var(--color-success)', fontSize: '12px' }}>↑ 14.2%</span>
           </div>
-          <div style={{ fontSize: '24px', fontWeight: '800' }}>{fmt.currency(12450000)}</div>
+          <div style={{ fontSize: '24px', fontWeight: '800' }}>{fmt.currency(totalRevenue)}</div>
           <div style={{ height: '4px', background: 'var(--bg-input)', borderRadius: '2px', marginTop: '16px', overflow: 'hidden' }}>
             <div style={{ width: '75%', height: '100%', background: 'var(--color-success)' }}></div>
           </div>
@@ -41,50 +70,56 @@ const Payments = () => {
             <span style={{ fontSize: '13px', color: 'var(--text-secondary)', fontWeight: '600' }}>ONLINE PAYMENTS</span>
             <LuArrowUpRight size={16} color="var(--color-info)" />
           </div>
-          <div style={{ fontSize: '24px', fontWeight: '800' }}>{fmt.currency(8920000)}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '8px' }}>72% of total revenue</div>
+          <div style={{ fontSize: '24px', fontWeight: '800' }}>{fmt.currency(onlineTotal)}</div>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '8px' }}>
+            {totalRevenue > 0 ? Math.round((onlineTotal / totalRevenue) * 100) : 0}% of total revenue
+          </div>
         </div>
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
             <span style={{ fontSize: '13px', color: 'var(--text-secondary)', fontWeight: '600' }}>TOTAL REFUNDS</span>
             <LuRefreshCw size={16} color="var(--color-danger)" />
           </div>
-          <div style={{ fontSize: '24px', fontWeight: '800' }}>{fmt.currency(345000)}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '8px' }}>4 transactions today</div>
+          <div style={{ fontSize: '24px', fontWeight: '800' }}>{fmt.currency(refundTotal)}</div>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '8px' }}>
+            {payments.filter(p => p.status === 'refunded').length} transactions
+          </div>
         </div>
       </div>
 
-      <div className="card mb-24">
-        <div className="card-header" style={{ marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h3 style={{ fontSize: '16px', fontWeight: '800' }}>Branch Revenue Progress</h3>
-          <span className="badge badge-info">Today</span>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          {DEMO_BRANCHES.filter(b => b.status === 'active').map(branch => (
-            <div key={branch.id}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '14px' }}>
-                <span style={{ fontWeight: '600' }}>{branch.name} Branch</span>
-                <span>{fmt.currency(branch.revenue_today)} <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>/ target reached</span></span>
+      {activeBranches.length > 0 && (
+        <div className="card mb-24">
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px', alignItems: 'center' }}>
+            <h3 style={{ fontSize: '16px', fontWeight: '800' }}>Branch Revenue Progress</h3>
+            <span className="badge badge-info">Today</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            {activeBranches.map(branch => (
+              <div key={branch.id}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '14px' }}>
+                  <span style={{ fontWeight: '600' }}>{branch.name} Branch</span>
+                  <span>{fmt.currency(branch.revenue_today || 0)} <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>/ target reached</span></span>
+                </div>
+                <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', overflow: 'hidden' }}>
+                  <div style={{
+                    width: `${Math.min(((branch.revenue_today || 0) / 6000000) * 100, 100)}%`,
+                    height: '100%', background: 'var(--brand-primary)', boxShadow: 'var(--shadow-glow)'
+                  }}></div>
+                </div>
               </div>
-              <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '3px', overflow: 'hidden' }}>
-                <div style={{ 
-                  width: `${Math.min((branch.revenue_today / 6000000) * 100, 100)}%`, 
-                  height: '100%', 
-                  background: 'var(--brand-primary)',
-                  boxShadow: 'var(--shadow-glow)'
-                }}></div>
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="card" style={{ padding: '0', overflow: 'hidden' }}>
         <div style={{ padding: '20px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h3 style={{ fontSize: '16px', fontWeight: '800' }}>Recent Transactions</h3>
           <div style={{ position: 'relative', width: '250px' }}>
             <LuSearch style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-            <input className="form-control" placeholder="Search payments..." style={{ paddingLeft: '32px', paddingBottom: '8px', paddingTop: '8px', fontSize: '12px' }} />
+            <input className="form-control" placeholder="Search payments..." value={search}
+              onChange={e => setSearch(e.target.value)}
+              style={{ paddingLeft: '32px', padding: '8px 8px 8px 32px', fontSize: '12px' }} />
           </div>
         </div>
         <div style={{ overflowX: 'auto' }}>
@@ -101,9 +136,9 @@ const Payments = () => {
               </tr>
             </thead>
             <tbody>
-              {DEMO_PAYMENTS.map(pay => (
+              {filtered.map(pay => (
                 <tr key={pay.id} style={{ borderBottom: '1px solid var(--border-color)', fontSize: '14px' }}>
-                  <td style={{ padding: '16px', fontWeight: '700', color: 'var(--text-primary)' }}>{pay.id}</td>
+                  <td style={{ padding: '16px', fontWeight: '700' }}>{pay.id}</td>
                   <td style={{ padding: '16px', color: 'var(--brand-primary)' }}>{pay.order}</td>
                   <td style={{ padding: '16px' }}>{pay.branch}</td>
                   <td style={{ padding: '16px', fontWeight: '700' }}>{fmt.currency(pay.amount)}</td>
@@ -123,6 +158,9 @@ const Payments = () => {
               ))}
             </tbody>
           </table>
+          {filtered.length === 0 && (
+            <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>No transactions found</div>
+          )}
         </div>
       </div>
     </div>
