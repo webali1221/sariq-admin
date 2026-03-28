@@ -22,6 +22,7 @@ import {
 import { Bar, Doughnut } from 'react-chartjs-2';
 import { useAppData } from '../context/AppDataContext';
 import { fmt } from '../data/demo';
+import { useLanguage } from '../i18n/LanguageContext';
 
 ChartJS.register(
   CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, ArcElement, PointElement, LineElement, Filler
@@ -29,6 +30,7 @@ ChartJS.register(
 
 const Dashboard = () => {
   const { products, orders, branches, staff } = useAppData();
+  const { t, lang } = useLanguage();
 
   const chartOptions = {
     responsive: true,
@@ -45,7 +47,7 @@ const Dashboard = () => {
   const barData = {
     labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     datasets: [{
-      label: 'Orders',
+      label: t('nav_orders'),
       data: [420, 580, 490, 620, 850, 980, 740],
       backgroundColor: '#FF6B35',
       borderRadius: 4,
@@ -74,17 +76,17 @@ const Dashboard = () => {
     <div className="page-body">
       <div className="section-header">
         <div>
-          <h2 className="section-title">Dashboard Overview</h2>
-          <p className="section-subtitle">Real-time performance metrics</p>
+          <h2 className="section-title">{t('dashboard_title')}</h2>
+          <p className="section-subtitle">{t('dashboard_subtitle')}</p>
         </div>
-        <div className="badge badge-info"><LuClock size={14} /> Last updated: Just now</div>
+        <div className="badge badge-info"><LuClock size={14} /> {t('dashboard_updated')}</div>
       </div>
 
       <div className="stat-grid">
         <div className="card stat-card">
           <div className="stat-icon" style={{ background: 'rgba(255,107,53,0.1)', color: '#FF6B35' }}><LuShoppingBag /></div>
           <div className="stat-info">
-            <div className="stat-label">Today's Orders</div>
+            <div className="stat-label">{t('dashboard_today_orders')}</div>
             <div className="stat-value">{todayOrders}</div>
             <div className="badge badge-success">↑ 12%</div>
           </div>
@@ -92,7 +94,7 @@ const Dashboard = () => {
         <div className="card stat-card">
           <div className="stat-icon" style={{ background: 'rgba(34,197,94,0.1)', color: '#22c55e' }}><LuDollarSign /></div>
           <div className="stat-info">
-            <div className="stat-label">Revenue Today</div>
+            <div className="stat-label">{t('dashboard_revenue_today')}</div>
             <div className="stat-value">{fmt.currency(todayRevenue).replace(" so'm", "")}</div>
             <div className="badge badge-success">↑ 8%</div>
           </div>
@@ -100,19 +102,19 @@ const Dashboard = () => {
         <div className="card stat-card">
           <div className="stat-icon" style={{ background: 'rgba(59,130,246,0.1)', color: '#3b82f6' }}><LuStore /></div>
           <div className="stat-info">
-            <div className="stat-label">Active Branches</div>
+            <div className="stat-label">{t('dashboard_active_branches')}</div>
             <div className="stat-value">{activeBranches.length} / {branches.length}</div>
             {branches.length - activeBranches.length > 0
-              ? <div className="badge badge-danger">{branches.length - activeBranches.length} Offline</div>
-              : <div className="badge badge-success">All Online</div>}
+              ? <div className="badge badge-danger">{branches.length - activeBranches.length} {t('dashboard_offline')}</div>
+              : <div className="badge badge-success">{t('dashboard_all_online')}</div>}
           </div>
         </div>
         <div className="card stat-card">
           <div className="stat-icon" style={{ background: 'rgba(168,85,247,0.1)', color: '#a855f7' }}><LuUsers /></div>
           <div className="stat-info">
-            <div className="stat-label">Total Staff</div>
+            <div className="stat-label">{t('dashboard_total_staff')}</div>
             <div className="stat-value">{activeStaff}</div>
-            <div className="badge badge-info">{staff.length} Total</div>
+            <div className="badge badge-info">{staff.length} {t('dashboard_total')}</div>
           </div>
         </div>
       </div>
@@ -120,20 +122,20 @@ const Dashboard = () => {
       <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '24px', marginBottom: '24px' }}>
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px' }}>
-            <h3 style={{ fontSize: '16px', fontWeight: '700' }}>Weekly Orders Trend</h3>
-            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Last 7 Days</span>
+            <h3 style={{ fontSize: '16px', fontWeight: '700' }}>{t('dashboard_weekly_orders')}</h3>
+            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{t('dashboard_last_7_days')}</span>
           </div>
           <div style={{ height: '300px' }}><Bar data={barData} options={chartOptions} /></div>
         </div>
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px' }}>
-            <h3 style={{ fontSize: '16px', fontWeight: '700' }}>Revenue by Branch</h3>
-            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Today</span>
+            <h3 style={{ fontSize: '16px', fontWeight: '700' }}>{t('dashboard_revenue_by_branch')}</h3>
+            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{t('dashboard_today')}</span>
           </div>
           <div style={{ height: '300px' }}>
             {activeBranches.length > 0
               ? <Doughnut data={donutData} options={{ ...chartOptions, cutout: '65%' }} />
-              : <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--text-muted)' }}>No branch data yet</div>
+              : <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--text-muted)' }}>{t('dashboard_no_branch_data')}</div>
             }
           </div>
         </div>
@@ -142,16 +144,16 @@ const Dashboard = () => {
       <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '24px' }}>
         <div className="card">
           <div className="card-header" style={{ marginBottom: '20px', display: 'flex', justifyContent: 'space-between' }}>
-            <h3 style={{ fontSize: '16px', fontWeight: '700' }}>Recent Orders</h3>
+            <h3 style={{ fontSize: '16px', fontWeight: '700' }}>{t('dashboard_recent_orders')}</h3>
           </div>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--border-color)', color: 'var(--text-muted)', fontSize: '12px' }}>
-                  <th style={{ padding: '12px' }}>Order ID</th>
-                  <th style={{ padding: '12px' }}>Customer</th>
-                  <th style={{ padding: '12px' }}>Total</th>
-                  <th style={{ padding: '12px' }}>Status</th>
+                  <th style={{ padding: '12px' }}>{t('dashboard_order_id')}</th>
+                  <th style={{ padding: '12px' }}>{t('dashboard_customer')}</th>
+                  <th style={{ padding: '12px' }}>{t('orders_total')}</th>
+                  <th style={{ padding: '12px' }}>{t('status')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -170,21 +172,21 @@ const Dashboard = () => {
               </tbody>
             </table>
             {orders.length === 0 && (
-              <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)' }}>No orders yet</div>
+              <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)' }}>{t('dashboard_no_orders')}</div>
             )}
           </div>
         </div>
 
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px' }}>
-            <h3 style={{ fontSize: '16px', fontWeight: '700' }}>Top Products</h3>
+            <h3 style={{ fontSize: '16px', fontWeight: '700' }}>{t('dashboard_top_products')}</h3>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {topProducts.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
                 <div style={{ fontSize: '32px', marginBottom: '8px' }}>🍕</div>
-                <div>No products added yet</div>
-                <div style={{ fontSize: '12px', marginTop: '4px' }}>Add products from the Products page</div>
+                <div>{t('dashboard_no_products')}</div>
+                <div style={{ fontSize: '12px', marginTop: '4px' }}>{t('dashboard_add_products_hint')}</div>
               </div>
             ) : topProducts.map(product => (
               <div key={product.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', background: 'var(--bg-input)', borderRadius: 'var(--radius-md)' }}>
@@ -194,7 +196,7 @@ const Dashboard = () => {
                 }
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: '14px', fontWeight: '600' }}>{product.name}</div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{product.sold_today} sold today</div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{product.sold_today} {t('dashboard_sold_today')}</div>
                 </div>
                 <div style={{ fontWeight: '700', color: 'var(--color-success)' }}>{fmt.currency(product.price)}</div>
               </div>

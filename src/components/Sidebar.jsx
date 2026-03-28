@@ -11,9 +11,11 @@ import {
   LuPizza
 } from 'react-icons/lu';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const Sidebar = ({ collapsed }) => {
   const { user, logout } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   if (!user) return null;
@@ -29,23 +31,23 @@ const Sidebar = ({ collapsed }) => {
         </div>
         {!collapsed && (
           <div className="logo-text">
-            <span className="brand-name">Sariq Bolla</span>
-            <span className="brand-sub">Admin Panel</span>
+            <span className="brand-name">{t('sidebar_brand')}</span>
+            <span className="brand-sub">{t('sidebar_admin')}</span>
           </div>
         )}
       </div>
 
       <nav className="sidebar-nav">
-        <div className="nav-section-title">{!collapsed && 'Main'}</div>
+        <div className="nav-section-title">{!collapsed && t('sidebar_main')}</div>
         <NavLink to="/dashboard" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
           <div className="nav-icon"><LuLayoutDashboard /></div>
-          {!collapsed && <span className="nav-label">Dashboard</span>}
+          {!collapsed && <span className="nav-label">{t('nav_dashboard')}</span>}
         </NavLink>
         <NavLink to="/orders" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
           <div className="nav-icon"><LuClipboardList /></div>
           {!collapsed && (
             <>
-              <span className="nav-label">Orders</span>
+              <span className="nav-label">{t('nav_orders')}</span>
               <span className="nav-badge">4</span>
             </>
           )}
@@ -53,33 +55,33 @@ const Sidebar = ({ collapsed }) => {
 
         {managerPlus && (
           <>
-            <div className="nav-section-title">{!collapsed && 'Management'}</div>
+            <div className="nav-section-title">{!collapsed && t('sidebar_management')}</div>
             <NavLink to="/products" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
               <div className="nav-icon"><LuUtensils /></div>
-              {!collapsed && <span className="nav-label">Products</span>}
+              {!collapsed && <span className="nav-label">{t('nav_products')}</span>}
             </NavLink>
             <NavLink to="/branches" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
               <div className="nav-icon"><LuStore /></div>
-              {!collapsed && <span className="nav-label">Branches & Staff</span>}
+              {!collapsed && <span className="nav-label">{t('nav_branches')}</span>}
             </NavLink>
           </>
         )}
 
         {adminOnly && (
           <>
-            <div className="nav-section-title">{!collapsed && 'Finance'}</div>
+            <div className="nav-section-title">{!collapsed && t('sidebar_finance')}</div>
             <NavLink to="/payments" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
               <div className="nav-icon"><LuCreditCard /></div>
-              {!collapsed && <span className="nav-label">Payments</span>}
+              {!collapsed && <span className="nav-label">{t('nav_payments')}</span>}
             </NavLink>
-            <div className="nav-section-title">{!collapsed && 'Analytics'}</div>
+            <div className="nav-section-title">{!collapsed && t('sidebar_analytics')}</div>
             <NavLink to="/reports" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
               <div className="nav-icon"><LuChartBar /></div>
-              {!collapsed && <span className="nav-label">Reports</span>}
+              {!collapsed && <span className="nav-label">{t('nav_reports')}</span>}
             </NavLink>
             <NavLink to="/integration" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
               <div className="nav-icon"><LuPlug /></div>
-              {!collapsed && <span className="nav-label">Integration</span>}
+              {!collapsed && <span className="nav-label">{t('nav_integration')}</span>}
             </NavLink>
           </>
         )}

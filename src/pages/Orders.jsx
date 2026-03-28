@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { 
-  LuSearch, LuFilter, LuUser, LuPhone, LuX, LuPrinter, LuChevronDown
+  LuSearch, LuX, LuPrinter, LuChevronDown, LuPhone
 } from 'react-icons/lu';
 import { useAppData } from '../context/AppDataContext';
 import { fmt } from '../data/demo';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const STATUS_FLOW = ['new', 'accepted', 'preparing', 'delivered'];
 const STATUSES = ['all', 'new', 'accepted', 'preparing', 'delivered', 'cancelled'];
@@ -54,9 +55,22 @@ const printInvoice = (order) => {
 
 const Orders = () => {
   const { orders, updateOrderStatus } = useAppData();
+  const { t } = useLanguage();
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [selectedOrder, setSelectedOrder] = useState(null);
+
+  const statusLabel = (s) => {
+    const map = {
+      all: t('all'),
+      new: t('orders_status_new'),
+      accepted: t('orders_status_accepted'),
+      preparing: t('orders_status_preparing'),
+      delivered: t('orders_status_delivered'),
+      cancelled: t('orders_status_cancelled'),
+    };
+    return map[s] || s;
+  };
 
   const filtered = orders.filter(o => {
     const matchStatus = filter === 'all' || o.status === filter;
@@ -64,7 +78,6 @@ const Orders = () => {
     return matchStatus && matchSearch;
   });
 
-  // keep selectedOrder in sync with context updates
   const displayOrder = selectedOrder ? orders.find(o => o.id === selectedOrder.id) || selectedOrder : null;
 
   const handleUpdateStatus = () => {
@@ -79,10 +92,10 @@ const Orders = () => {
     <div className="page-body">
       <div className="section-header">
         <div>
-          <h2 className="section-title">Order Management</h2>
-          <p className="section-subtitle">Track and update all active orders</p>
+          <h2 className="section-title">{t('orders_title')}</h2>
+          <p className="section-subtitle">{t('orders_subtitle')}</p>
         </div>
-        <div className="badge badge-info">{filtered.length} orders</div>
+        <div className="badge badge-info">{filtered.length} {t('orders_count')}</div>
       </div>
 
       {/* Filter bar */}
@@ -95,12 +108,12 @@ const Orders = () => {
                 background: filter === s ? 'var(--brand-primary)' : 'none',
                 color: filter === s ? 'white' : 'var(--text-secondary)',
                 fontSize: '12px', fontWeight: '600', textTransform: 'capitalize'
-              }}>{s}</button>
+              }}>{statusLabel(s)}</button>
             ))}
           </div>
           <div style={{ position: 'relative', flex: 1, minWidth: '200px' }}>
             <LuSearch style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-            <input className="form-control" placeholder="Search by customer name or ID..."
+            <input className="form-control" placeholder={t('orders_search_placeholder')}
               style={{ paddingLeft: '40px' }} value={search} onChange={e => setSearch(e.target.value)} />
           </div>
         </div>
@@ -118,7 +131,7 @@ const Orders = () => {
                 </span>
                 <div style={{ fontWeight: '700', fontSize: '15px', marginTop: '4px' }}>{order.customer}</div>
               </div>
-              <span className={`badge ${statusBadge(order.status)}`}>{order.status}</span>
+              <span className={`badge ${statusBadge(order.status)}`}>{statusLabel(order.status)}</span>
             </div>
             <div style={{ padding: '16px' }}>
               <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '12px',
@@ -136,16 +149,16 @@ const Orders = () => {
             {order.status === 'new' && (
               <div style={{ display: 'flex', borderTop: '1px solid var(--border-color)' }}>
                 <button className="btn" style={{ flex: 1, borderRadius: '0', background: 'rgba(34,197,94,0.1)', color: 'var(--color-success)', borderRight: '1px solid var(--border-color)' }}
-                  onClick={(e) => { e.stopPropagation(); updateOrderStatus(order.id, 'accepted'); }}>Accept</button>
+                  onClick={(e) => { e.stopPropagation(); updateOrderStatus(order.id, 'accepted'); }}>{t('orders_accept')}</button>
                 <button className="btn" style={{ flex: 1, borderRadius: '0', background: 'rgba(239,68,68,0.1)', color: 'var(--color-danger)' }}
-                  onClick={(e) => { e.stopPropagation(); updateOrderStatus(order.id, 'cancelled'); }}>Reject</button>
+                  onClick={(e) => { e.stopPropagation(); updateOrderStatus(order.id, 'cancelled'); }}>{t('orders_reject')}</button>
               </div>
             )}
           </div>
         ))}
         {filtered.length === 0 && (
           <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '60px', color: 'var(--text-muted)' }}>
-            No orders match this filter
+            {t('orders_no_match')}
           </div>
         )}
       </div>
@@ -158,7 +171,7 @@ const Orders = () => {
           <div className="card" style={{ width: '90%', maxWidth: '500px', padding: '0', overflow: 'hidden' }}
             onClick={e => e.stopPropagation()}>
             <div style={{ padding: '20px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ fontSize: '18px', fontWeight: '700' }}>Order #{displayOrder.id.split('-')[1]}</h3>
+              <h3 style={{ fontSize: '18px', fontWeight: '700' }}>{t('orders_modal_title')} #{displayOrder.id.split('-')[1]}</h3>
               <button style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }} onClick={() => setSelectedOrder(null)}><LuX size={22} /></button>
             </div>
             <div style={{ padding: '24px' }}>
@@ -175,29 +188,30 @@ const Orders = () => {
               </div>
 
               <div style={{ background: 'var(--bg-input)', borderRadius: 'var(--radius-md)', padding: '16px', marginBottom: '16px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600', marginBottom: '8px', textTransform: 'uppercase' }}>Items</div>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600', marginBottom: '8px', textTransform: 'uppercase' }}>{t('orders_items')}</div>
                 <div style={{ fontSize: '14px', lineHeight: '1.6' }}>{displayOrder.items}</div>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '24px' }}>
                 <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px' }}>Status</div>
-                  <span className={`badge ${statusBadge(displayOrder.status)}`}>{displayOrder.status}</span>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px' }}>{t('status')}</div>
+                  <span className={`badge ${statusBadge(displayOrder.status)}`}>{statusLabel(displayOrder.status)}</span>
                 </div>
                 <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px' }}>Branch</div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px' }}>{t('orders_branch')}</div>
                   <div style={{ fontSize: '13px', fontWeight: '600' }}>{displayOrder.branch}</div>
                 </div>
                 <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px' }}>Total</div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px' }}>{t('orders_total')}</div>
                   <div style={{ fontWeight: '700', color: 'var(--brand-primary)' }}>{fmt.currency(displayOrder.total)}</div>
                 </div>
               </div>
 
-              {/* Status progression */}
               {displayOrder.status !== 'cancelled' && displayOrder.status !== 'delivered' && (
                 <div style={{ marginBottom: '12px', padding: '12px', background: 'var(--bg-input)', borderRadius: 'var(--radius-md)' }}>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '8px', textTransform: 'uppercase', fontWeight: '600' }}>Next step → <b style={{ color: 'var(--brand-primary)' }}>{nextStatus(displayOrder.status)}</b></div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '8px', textTransform: 'uppercase', fontWeight: '600' }}>
+                    {t('orders_next_step')} → <b style={{ color: 'var(--brand-primary)' }}>{statusLabel(nextStatus(displayOrder.status))}</b>
+                  </div>
                   <div style={{ display: 'flex', gap: '4px' }}>
                     {STATUS_FLOW.map((s, idx) => (
                       <div key={s} style={{ flex: 1, height: '4px', borderRadius: '2px',
@@ -211,11 +225,11 @@ const Orders = () => {
                 <button className="btn btn-primary" style={{ flex: 1 }}
                   disabled={displayOrder.status === 'delivered' || displayOrder.status === 'cancelled'}
                   onClick={handleUpdateStatus}>
-                  <ChevronDown /> Update Status
+                  <LuChevronDown size={16} /> {t('orders_update_status')}
                 </button>
                 <button className="btn" style={{ background: 'var(--bg-input)', color: 'var(--text-primary)', border: '1px solid var(--border-color)' }}
                   onClick={() => printInvoice(displayOrder)}>
-                  <LuPrinter size={16} /> Print Invoice
+                  <LuPrinter size={16} /> {t('orders_print_invoice')}
                 </button>
               </div>
             </div>
@@ -225,8 +239,5 @@ const Orders = () => {
     </div>
   );
 };
-
-// local helper (not imported from lucide to avoid naming conflict)
-const ChevronDown = () => <LuChevronDown size={16} />;
 
 export default Orders;

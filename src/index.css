@@ -901,3 +901,16 @@ select.form-control { cursor: pointer; }
 .flex-col { flex-direction: column; }
 .w-full { width: 100%; }
 .hidden { display: none; }
+
+/* ========== LANGUAGE SWITCHER ========== */
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Ensure topbar-actions gap looks right with the switcher */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

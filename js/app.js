@@ -1,10 +1,9 @@
-// =============================================
-// SARIQ BOLLA PIZZA – SHARED UTILITIES
-// =============================================
+// |=============================================|
+// |SARIQ BOLLA PIZZA – SHARED UTILITIES         |
+// |=============================================|
 
-// ---- AUTH MANAGEMENT ----
+
 const SBP = {
-  // Demo users
   users: [
     { id: 1, name: 'Abdunabi To\'lqinov', username: 'admin', password: 'admin123', role: 'Admin', avatar: 'AN', branch: null },
     { id: 2, name: 'Alibek Azimov', username: 'manager', password: 'manager123', role: 'Manager', avatar: 'BT', branch: 'Chilonzor' },
@@ -50,7 +49,6 @@ const SBP = {
   }
 };
 
-// ---- TOAST NOTIFICATIONS ----
 function showToast(message, type = 'info', duration = 3000) {
   let container = document.querySelector('.toast-container');
   if (!container) {
@@ -72,7 +70,6 @@ function showToast(message, type = 'info', duration = 3000) {
   }, duration);
 }
 
-// ---- MODAL HELPERS ----
 function openModal(id) {
   document.getElementById(id)?.classList.add('open');
 }
@@ -80,7 +77,6 @@ function closeModal(id) {
   document.getElementById(id)?.classList.remove('open');
 }
 
-// ---- FORMAT HELPERS ----
 function formatCurrency(amount, currency = 'UZS') {
   if (currency === 'UZS') return new Intl.NumberFormat('uz-UZ').format(amount) + ' so\'m';
   return '$' + new Intl.NumberFormat('en-US').format(amount);
@@ -106,7 +102,6 @@ function timeAgo(dateStr) {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 
-// ---- CLOCK ----
 function startClock(el) {
   if (!el) return;
   function tick() {
@@ -116,7 +111,6 @@ function startClock(el) {
   setInterval(tick, 1000);
 }
 
-// ---- SIDEBAR TOGGLE ----
 function initSidebar() {
   const sidebar = document.querySelector('.sidebar');
   const mainContent = document.querySelector('.main-content');
@@ -134,7 +128,6 @@ function initSidebar() {
     }
   });
 
-  // Close sidebar on mobile overlay click
   document.addEventListener('click', (e) => {
     if (window.innerWidth <= 768 &&
         !sidebar.contains(e.target) &&
@@ -144,17 +137,14 @@ function initSidebar() {
   });
 }
 
-// ---- LUCIDE ICONS INITIALIZER ----
 function initIcons() {
   if (window.lucide) lucide.createIcons();
 }
 
-// ---- INIT LAYOUT ----
 function initLayout(pageId) {
   const user = SBP.requireAuth();
   if (!user) return null;
 
-  // Set user info in sidebar
   const nameEl = document.querySelector('.user-name');
   const roleEl = document.querySelector('.user-role');
   const avatarEl = document.querySelector('.user-avatar');
@@ -162,26 +152,21 @@ function initLayout(pageId) {
   if (roleEl) roleEl.textContent = user.role;
   if (avatarEl) avatarEl.textContent = user.avatar;
 
-  // Mark active nav item
   document.querySelectorAll('.nav-item').forEach(item => {
     item.classList.remove('active');
     if (item.dataset.page === pageId) item.classList.add('active');
   });
 
-  // Start clock
   startClock(document.querySelector('.topbar-time'));
 
-  // Logout
   document.querySelector('.logout-btn')?.addEventListener('click', () => SBP.logout());
 
-  // Render Lucide icons
   initIcons();
 
   initSidebar();
   return user;
 }
 
-// ---- DEMO DATA ----
 const DEMO = {
   branches: [
     { id: 1, name: 'Chilonzor', address: 'Chilonzor ko\'chasi 45', status: 'active', manager: 'Barno Tosheva', phone: '+998 71 234-5678', orders_today: 47, revenue_today: 3820000, staff: 8, hours: '09:00–23:00' },

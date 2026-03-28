@@ -1,15 +1,17 @@
 import React, { useState, useRef } from 'react';
 import { 
-  LuSearch, LuPlus, LuPencil, LuCheck, LuX, LuImage, LuToggleLeft, LuToggleRight
+  LuSearch, LuPlus, LuPencil, LuX, LuImage, LuToggleLeft, LuToggleRight
 } from 'react-icons/lu';
 import { useAppData } from '../context/AppDataContext';
 import { fmt } from '../data/demo';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const CATEGORIES = ['Pizza', 'Salads', 'Sides', 'Drinks', 'Desserts'];
 
 const emptyForm = { name: '', category: 'Pizza', price: '', cost: '', discount: '', image: null };
 
 const ProductModal = ({ title, initial, onClose, onSave }) => {
+  const { t } = useLanguage();
   const [form, setForm] = useState(initial || emptyForm);
   const [preview, setPreview] = useState(initial?.image || null);
   const imgRef = useRef();
@@ -54,7 +56,7 @@ const ProductModal = ({ title, initial, onClose, onSave }) => {
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {/* Image upload */}
           <div>
-            <label className="form-label">Product Image</label>
+            <label className="form-label">{t('products_image')}</label>
             <div
               onClick={() => imgRef.current.click()}
               style={{
@@ -68,7 +70,7 @@ const ProductModal = ({ title, initial, onClose, onSave }) => {
                 ? <img src={preview} alt="preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 : <div style={{ textAlign: 'center', color: 'var(--text-muted)' }}>
                     <LuImage size={32} style={{ marginBottom: '8px' }} />
-                    <div style={{ fontSize: '13px' }}>Click to upload image</div>
+                    <div style={{ fontSize: '13px' }}>{t('products_click_upload')}</div>
                   </div>
               }
             </div>
@@ -76,21 +78,21 @@ const ProductModal = ({ title, initial, onClose, onSave }) => {
           </div>
 
           <div>
-            <label className="form-label">Product Name *</label>
-            <input className="form-control" placeholder="e.g. Pepperoni Pizza" required
+            <label className="form-label">{t('products_name')}</label>
+            <input className="form-control" placeholder={t('products_name_placeholder')} required
               value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} />
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
             <div>
-              <label className="form-label">Category</label>
+              <label className="form-label">{t('products_category')}</label>
               <select className="form-control" value={form.category}
                 onChange={e => setForm(f => ({ ...f, category: e.target.value }))}>
                 {CATEGORIES.map(c => <option key={c}>{c}</option>)}
               </select>
             </div>
             <div>
-              <label className="form-label">Discount (%)</label>
+              <label className="form-label">{t('products_discount')}</label>
               <input className="form-control" type="number" min="0" max="100" placeholder="0"
                 value={form.discount} onChange={e => setForm(f => ({ ...f, discount: e.target.value }))} />
             </div>
@@ -98,20 +100,20 @@ const ProductModal = ({ title, initial, onClose, onSave }) => {
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
             <div>
-              <label className="form-label">Price (UZS) *</label>
-              <input className="form-control" type="number" min="0" placeholder="65000" required
+              <label className="form-label">{t('products_price')}</label>
+              <input className="form-control" type="number" min="0" placeholder={t('products_price_placeholder')} required
                 value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} />
             </div>
             <div>
-              <label className="form-label">Cost (UZS)</label>
-              <input className="form-control" type="number" min="0" placeholder="22000"
+              <label className="form-label">{t('products_cost_label')}</label>
+              <input className="form-control" type="number" min="0" placeholder={t('products_cost_placeholder')}
                 value={form.cost} onChange={e => setForm(f => ({ ...f, cost: e.target.value }))} />
             </div>
           </div>
 
           <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
-            <button type="button" className="btn btn-secondary" style={{ flex: 1 }} onClick={onClose}>Cancel</button>
-            <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>Save Product</button>
+            <button type="button" className="btn btn-secondary" style={{ flex: 1 }} onClick={onClose}>{t('cancel')}</button>
+            <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>{t('products_save')}</button>
           </div>
         </form>
       </div>
@@ -121,12 +123,14 @@ const ProductModal = ({ title, initial, onClose, onSave }) => {
 
 const Products = () => {
   const { products, addProduct, updateProduct, toggleProductStatus } = useAppData();
+  const { t } = useLanguage();
   const [category, setCategory] = useState('all');
   const [search, setSearch] = useState('');
   const [showAdd, setShowAdd] = useState(false);
   const [editProduct, setEditProduct] = useState(null);
 
-  const allCategories = ['all', ...CATEGORIES];
+  const allCategories = [t('all'), ...CATEGORIES];
+  const categoryValues = ['all', ...CATEGORIES];
 
   const filtered = products.filter(p => {
     const matchCat = category === 'all' || p.category === category;
@@ -138,28 +142,28 @@ const Products = () => {
     <div className="page-body">
       <div className="section-header">
         <div>
-          <h2 className="section-title">Products & Menu</h2>
-          <p className="section-subtitle">Manage your pizza menu and pricing</p>
+          <h2 className="section-title">{t('products_title')}</h2>
+          <p className="section-subtitle">{t('products_subtitle')}</p>
         </div>
-        <button className="btn btn-primary" onClick={() => setShowAdd(true)}><LuPlus /> Add Product</button>
+        <button className="btn btn-primary" onClick={() => setShowAdd(true)}><LuPlus /> {t('products_add_btn')}</button>
       </div>
 
       {/* Filters */}
       <div className="card mb-24" style={{ padding: '16px' }}>
         <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'center' }}>
           <div style={{ display: 'flex', background: 'var(--bg-input)', borderRadius: 'var(--radius-md)', padding: '4px', flexWrap: 'wrap', gap: '4px' }}>
-            {allCategories.map(c => (
+            {categoryValues.map((c, i) => (
               <button key={c} onClick={() => setCategory(c)} style={{
                 padding: '8px 16px', borderRadius: 'var(--radius-sm)', border: 'none', cursor: 'pointer',
                 background: category === c ? 'var(--brand-primary)' : 'none',
                 color: category === c ? 'white' : 'var(--text-secondary)',
                 fontSize: '12px', fontWeight: '600', whiteSpace: 'nowrap'
-              }}>{c}</button>
+              }}>{allCategories[i]}</button>
             ))}
           </div>
           <div style={{ position: 'relative', flex: 1, minWidth: '200px' }}>
             <LuSearch style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-            <input className="form-control" placeholder="Search products..." style={{ paddingLeft: '40px' }}
+            <input className="form-control" placeholder={t('products_search_placeholder')} style={{ paddingLeft: '40px' }}
               value={search} onChange={e => setSearch(e.target.value)} />
           </div>
         </div>
@@ -169,9 +173,9 @@ const Products = () => {
       {filtered.length === 0 ? (
         <div className="card" style={{ textAlign: 'center', padding: '60px', color: 'var(--text-muted)' }}>
           <div style={{ fontSize: '48px', marginBottom: '16px' }}>🍕</div>
-          <div style={{ fontSize: '18px', fontWeight: '700', marginBottom: '8px' }}>No products yet</div>
-          <div style={{ fontSize: '14px', marginBottom: '24px' }}>Add your first product using the button above</div>
-          <button className="btn btn-primary" onClick={() => setShowAdd(true)}><LuPlus /> Add Product</button>
+          <div style={{ fontSize: '18px', fontWeight: '700', marginBottom: '8px' }}>{t('products_no_products')}</div>
+          <div style={{ fontSize: '14px', marginBottom: '24px' }}>{t('products_no_products_hint')}</div>
+          <button className="btn btn-primary" onClick={() => setShowAdd(true)}><LuPlus /> {t('products_add_btn')}</button>
         </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '20px' }}>
@@ -188,7 +192,7 @@ const Products = () => {
                 )}
                 <div style={{ position: 'absolute', top: '12px', right: '12px' }}>
                   <span className={`badge badge-${product.status === 'active' ? 'success' : 'danger'}`}>
-                    {product.status}
+                    {product.status === 'active' ? t('active') : t('inactive')}
                   </span>
                 </div>
               </div>
@@ -198,19 +202,19 @@ const Products = () => {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                   <div>
                     <div style={{ fontSize: '18px', fontWeight: '800', color: 'var(--brand-primary)' }}>{fmt.currency(product.price)}</div>
-                    {product.cost > 0 && <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Cost: {fmt.currency(product.cost)}</div>}
+                    {product.cost > 0 && <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{t('products_cost')}: {fmt.currency(product.cost)}</div>}
                   </div>
                   {product.rating > 0 && (
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ color: 'var(--color-warning)', fontSize: '13px', fontWeight: '600' }}>⭐ {product.rating}</div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{product.sold_today} sold today</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{product.sold_today} {t('products_sold_today')}</div>
                     </div>
                   )}
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <button className="btn" style={{ flex: 1, padding: '8px', background: 'var(--bg-input)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: '12px' }}
                     onClick={() => setEditProduct(product)}>
-                    <LuPencil size={14} /> Edit
+                    <LuPencil size={14} /> {t('edit')}
                   </button>
                   <button className="btn" style={{
                     flex: 1, padding: '8px', fontSize: '12px',
@@ -220,8 +224,8 @@ const Products = () => {
                   }}
                     onClick={() => toggleProductStatus(product.id)}>
                     {product.status === 'active'
-                      ? <><LuToggleRight size={14} /> Active</>
-                      : <><LuToggleLeft size={14} /> Inactive</>}
+                      ? <><LuToggleRight size={14} /> {t('active')}</>
+                      : <><LuToggleLeft size={14} /> {t('inactive')}</>}
                   </button>
                 </div>
               </div>
@@ -232,7 +236,7 @@ const Products = () => {
 
       {showAdd && (
         <ProductModal
-          title="Add New Product"
+          title={t('products_modal_add')}
           onClose={() => setShowAdd(false)}
           onSave={addProduct}
         />
@@ -240,7 +244,7 @@ const Products = () => {
 
       {editProduct && (
         <ProductModal
-          title="Edit Product"
+          title={t('products_modal_edit')}
           initial={editProduct}
           onClose={() => setEditProduct(null)}
           onSave={(data) => updateProduct(editProduct.id, data)}

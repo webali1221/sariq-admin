@@ -4,6 +4,7 @@ import {
   LuRefreshCw, LuExternalLink, LuCopy, LuCheck, LuX, LuSend,
   LuActivity
 } from 'react-icons/lu';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const REAL_API_KEY  = 'sbp_live_a4f9d2c8e1b7634098f5a2d1c9e0b3f6';
 const REAL_WH_SEC   = 'wh_sec_7b3e1f8a2c5d9014367e8b4f1a9c2d6e';
@@ -32,6 +33,8 @@ const Modal = ({ title, onClose, children }) => (
 );
 
 const Integration = () => {
+  const { t } = useLanguage();
+
   const [apiVisible, setApiVisible] = useState(false);
   const [whVisible,  setWhVisible]  = useState(false);
   const [apiCopied,  setApiCopied]  = useState(false);
@@ -50,7 +53,6 @@ const Integration = () => {
   const [logsModal,   setLogsModal]   = useState(null);
   const [sendModal,   setSendModal]   = useState(null);
 
-  // config edit state
   const [configUrl,  setConfigUrl]  = useState('');
   const [sending, setSending] = useState(false);
   const [sendResult, setSendResult] = useState(null);
@@ -81,7 +83,7 @@ const Integration = () => {
     setSending(true);
     setSendResult(null);
     try {
-      await new Promise(r => setTimeout(r, 1200)); // simulate network
+      await new Promise(r => setTimeout(r, 1200));
       setSendResult({ ok: true, msg: 'Data sent successfully! (201 Created)' });
     } catch {
       setSendResult({ ok: false, msg: 'Failed to connect.' });
@@ -93,18 +95,18 @@ const Integration = () => {
     <div className="page-body">
       <div className="section-header">
         <div>
-          <h2 className="section-title">Integration & API</h2>
-          <p className="section-subtitle">Connect your pizza business to external services</p>
+          <h2 className="section-title">{t('integration_title')}</h2>
+          <p className="section-subtitle">{t('integration_subtitle')}</p>
         </div>
       </div>
 
       {/* API Auth card */}
       <div className="card mb-24">
-        <h3 style={{ fontSize: '16px', fontWeight: '800', marginBottom: '20px' }}>API Authentication</h3>
+        <h3 style={{ fontSize: '16px', fontWeight: '800', marginBottom: '20px' }}>{t('integration_api_auth')}</h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' }}>
           {/* API Key */}
           <div>
-            <label className="form-label">API KEY</label>
+            <label className="form-label">{t('integration_api_key')}</label>
             <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
               <div className="form-control" style={{ fontFamily: 'monospace', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '13px', userSelect: 'all' }}>
                 {apiVisible ? REAL_API_KEY : 'sbp_live_••••••••••••••••••••••••'}
@@ -112,34 +114,34 @@ const Integration = () => {
                   <button style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '12px' }}
                     onClick={() => setApiVisible(v => !v)}>{apiVisible ? '🙈' : '👁'}</button>
                   <button style={{ background: 'none', border: 'none', cursor: 'pointer', color: apiCopied ? 'var(--color-success)' : 'var(--brand-primary)' }}
-                    onClick={() => copy(REAL_API_KEY, setApiCopied)} title="Copy API key">
+                    onClick={() => copy(REAL_API_KEY, setApiCopied)} title={t('copy')}>
                     {apiCopied ? <LuCheck size={15} /> : <LuCopy size={15} />}
                   </button>
                 </div>
               </div>
               <button className="btn btn-ghost" style={{ border: '1px solid var(--border-color)', background: 'var(--bg-input)', flexShrink: 0 }}
-                title="Regenerate" onClick={() => alert('In production this would regenerate your key.')}>
+                title={t('integration_regenerate')} onClick={() => alert('In production this would regenerate your key.')}>
                 <LuRefreshCw size={14} />
               </button>
             </div>
-            {apiCopied && <div style={{ fontSize: '11px', color: 'var(--color-success)', marginTop: '4px' }}>✓ Copied to clipboard!</div>}
+            {apiCopied && <div style={{ fontSize: '11px', color: 'var(--color-success)', marginTop: '4px' }}>✓ {t('copied')}</div>}
           </div>
 
           {/* Webhook Secret */}
           <div>
-            <label className="form-label">WEBHOOK SECRET</label>
+            <label className="form-label">{t('integration_webhook')}</label>
             <div className="form-control" style={{ fontFamily: 'monospace', marginTop: '4px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '13px' }}>
               {whVisible ? REAL_WH_SEC : 'wh_sec_••••••••••••••••••••••••'}
               <div style={{ display: 'flex', gap: '8px', marginLeft: '8px', flexShrink: 0 }}>
                 <button style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '12px' }}
                   onClick={() => setWhVisible(v => !v)}>{whVisible ? '🙈' : '👁'}</button>
                 <button style={{ background: 'none', border: 'none', cursor: 'pointer', color: whCopied ? 'var(--color-success)' : 'var(--brand-primary)' }}
-                  onClick={() => copy(REAL_WH_SEC, setWhCopied)} title="Copy webhook secret">
+                  onClick={() => copy(REAL_WH_SEC, setWhCopied)} title={t('copy')}>
                   {whCopied ? <LuCheck size={15} /> : <LuCopy size={15} />}
                 </button>
               </div>
             </div>
-            {whCopied && <div style={{ fontSize: '11px', color: 'var(--color-success)', marginTop: '4px' }}>✓ Copied to clipboard!</div>}
+            {whCopied && <div style={{ fontSize: '11px', color: 'var(--color-success)', marginTop: '4px' }}>✓ {t('copied')}</div>}
           </div>
         </div>
       </div>
@@ -157,7 +159,9 @@ const Integration = () => {
                   display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px' }}>
                   <Icon />
                 </div>
-                <span className={`badge badge-${int.status === 'connected' ? 'success' : 'danger'}`}>{int.status}</span>
+                <span className={`badge badge-${int.status === 'connected' ? 'success' : 'danger'}`}>
+                  {int.status === 'connected' ? t('integration_connected') : t('integration_disconnected')}
+                </span>
               </div>
               <h3 style={{ fontSize: '16px', fontWeight: '800', marginBottom: '8px' }}>{int.name}</h3>
               <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px', lineHeight: '1.5' }}>{int.desc}</p>
@@ -171,12 +175,12 @@ const Integration = () => {
               </div>
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button className="btn" style={{ flex: 1, padding: '8px', background: 'var(--bg-input)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: '12px' }}
-                  onClick={() => openConfigure(int)}>Configure</button>
+                  onClick={() => openConfigure(int)}>{t('integration_configure')}</button>
                 <button className="btn" style={{ padding: '8px 12px', background: 'var(--bg-input)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: '12px' }}
                   onClick={() => setLogsModal(int)}><LuActivity size={14} /></button>
                 {int.status === 'connected' && (
                   <button className="btn" style={{ padding: '8px 12px', background: 'rgba(255,107,53,0.1)', border: '1px solid rgba(255,107,53,0.3)', color: 'var(--brand-primary)', fontSize: '12px' }}
-                    title="Send test data" onClick={() => openSend(int)}>
+                    title={t('integration_send_test')} onClick={() => openSend(int)}>
                     <LuSend size={14} />
                   </button>
                 )}
@@ -188,18 +192,18 @@ const Integration = () => {
 
       {/* Configure Modal */}
       {configModal && (
-        <Modal title={`Configure – ${configModal.name}`} onClose={() => setConfigModal(null)}>
+        <Modal title={`${t('integration_configure')} – ${configModal.name}`} onClose={() => setConfigModal(null)}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div>
-              <label className="form-label">Endpoint URL</label>
+              <label className="form-label">{t('integration_endpoint')}</label>
               <input className="form-control" value={configUrl} onChange={e => setConfigUrl(e.target.value)} placeholder="https://..." />
             </div>
             <div style={{ padding: '12px', background: 'var(--bg-input)', borderRadius: 'var(--radius-md)', fontSize: '12px', color: 'var(--text-muted)' }}>
-              Changes will be saved locally. In production, this updates your integration settings.
+              {t('integration_changes_local')}
             </div>
             <div style={{ display: 'flex', gap: '10px' }}>
-              <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setConfigModal(null)}>Cancel</button>
-              <button className="btn btn-primary" style={{ flex: 1 }} onClick={saveConfigure}>Save Changes</button>
+              <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setConfigModal(null)}>{t('integration_cancel')}</button>
+              <button className="btn btn-primary" style={{ flex: 1 }} onClick={saveConfigure}>{t('integration_save')}</button>
             </div>
           </div>
         </Modal>
@@ -207,7 +211,7 @@ const Integration = () => {
 
       {/* Logs Modal */}
       {logsModal && (
-        <Modal title={`Logs – ${logsModal.name}`} onClose={() => setLogsModal(null)}>
+        <Modal title={`${t('integration_logs')} – ${logsModal.name}`} onClose={() => setLogsModal(null)}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '320px', overflowY: 'auto' }}>
             {FAKE_LOGS.map((log, i) => (
               <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 12px',
@@ -220,13 +224,13 @@ const Integration = () => {
               </div>
             ))}
           </div>
-          <button className="btn btn-secondary" style={{ width: '100%', marginTop: '16px' }} onClick={() => setLogsModal(null)}>Close</button>
+          <button className="btn btn-secondary" style={{ width: '100%', marginTop: '16px' }} onClick={() => setLogsModal(null)}>{t('integration_close')}</button>
         </Modal>
       )}
 
       {/* Send Data Modal */}
       {sendModal && (
-        <Modal title={`Send Test Data – ${sendModal.name}`} onClose={() => setSendModal(null)}>
+        <Modal title={`${t('integration_send_test')} – ${sendModal.name}`} onClose={() => setSendModal(null)}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ padding: '12px', background: 'var(--bg-input)', borderRadius: 'var(--radius-md)', fontSize: '12px', fontFamily: 'monospace', color: 'var(--text-secondary)', lineHeight: '1.6' }}>
               POST {sendModal.url}{'\n'}
@@ -242,9 +246,9 @@ const Integration = () => {
               </div>
             )}
             <div style={{ display: 'flex', gap: '10px' }}>
-              <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setSendModal(null)}>Cancel</button>
+              <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setSendModal(null)}>{t('integration_cancel')}</button>
               <button className="btn btn-primary" style={{ flex: 1 }} onClick={handleSend} disabled={sending}>
-                {sending ? 'Sending…' : <><LuSend size={14} /> Send</>}
+                {sending ? t('sending') : <><LuSend size={14} /> {t('send')}</>}
               </button>
             </div>
           </div>

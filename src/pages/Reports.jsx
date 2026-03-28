@@ -9,6 +9,7 @@ import {
 import { Bar, Doughnut } from 'react-chartjs-2';
 import { useAppData } from '../context/AppDataContext';
 import { fmt } from '../data/demo';
+import { useLanguage } from '../i18n/LanguageContext';
 
 ChartJS.register(
   CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, ArcElement, PointElement, LineElement, Filler
@@ -29,9 +30,9 @@ const chartOptions = {
 const stackData = {
   labels: ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'],
   datasets: [
-    { label: 'Yunusabad',     data: [380, 420, 490, 380, 450, 520], backgroundColor: '#FF6B35' },
-    { label: 'Chilonzor',    data: [310, 340, 410, 320, 380, 440], backgroundColor: '#3b82f6' },
-    { label: 'Mirzo Ulugbek',data: [240, 270, 330, 262, 290, 360], backgroundColor: '#a855f7' },
+    { label: 'Yunusabad',      data: [380, 420, 490, 380, 450, 520], backgroundColor: '#FF6B35' },
+    { label: 'Chilonzor',     data: [310, 340, 410, 320, 380, 440], backgroundColor: '#3b82f6' },
+    { label: 'Mirzo Ulugbek', data: [240, 270, 330, 262, 290, 360], backgroundColor: '#a855f7' },
   ]
 };
 
@@ -46,11 +47,11 @@ const categoryData = {
 
 const Reports = () => {
   const { orders, products } = useAppData();
+  const { t } = useLanguage();
 
   const totalOrders = orders.length;
   const avgOrderValue = totalOrders > 0 ? Math.round(orders.reduce((s, o) => s + o.total, 0) / totalOrders) : 0;
 
-  // Use real products if available, fall back to empty
   const topProducts = [...products]
     .sort((a, b) => (b.sold_today || 0) - (a.sold_today || 0))
     .slice(0, 8);
@@ -63,48 +64,48 @@ const Reports = () => {
     <div className="page-body" id="reports-content">
       <div className="section-header">
         <div>
-          <h2 className="section-title">Reports & Analytics</h2>
-          <p className="section-subtitle">In-depth performance insights over time</p>
+          <h2 className="section-title">{t('reports_title')}</h2>
+          <p className="section-subtitle">{t('reports_subtitle')}</p>
         </div>
         <div style={{ display: 'flex', gap: '8px' }}>
           <button className="btn btn-ghost" style={{ border: '1px solid var(--border-color)', background: 'var(--bg-input)', color: 'var(--text-primary)' }}>
-            <LuCalendar /> Last 30 Days
+            <LuCalendar /> {t('reports_last_30')}
           </button>
           <button className="btn btn-primary" onClick={handlePDFExport}>
-            <LuDownload /> PDF Export
+            <LuDownload /> {t('reports_pdf')}
           </button>
         </div>
       </div>
 
       <div className="stat-grid">
         <div className="card">
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', marginBottom: '8px' }}>TOTAL ORDERS</div>
+          <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', marginBottom: '8px' }}>{t('reports_total_orders')}</div>
           <div style={{ fontSize: '28px', fontWeight: '800' }}>{totalOrders.toLocaleString()}</div>
-          <div style={{ color: 'var(--color-success)', fontSize: '12px', marginTop: '4px' }}>↑ 14% vs last month</div>
+          <div style={{ color: 'var(--color-success)', fontSize: '12px', marginTop: '4px' }}>↑ 14% {t('reports_vs_last')}</div>
         </div>
         <div className="card">
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', marginBottom: '8px' }}>AVG ORDER VALUE</div>
+          <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', marginBottom: '8px' }}>{t('reports_avg_value')}</div>
           <div style={{ fontSize: '28px', fontWeight: '800' }}>{fmt.currency(avgOrderValue).replace(" so'm", "")}</div>
-          <div style={{ color: 'var(--color-success)', fontSize: '12px', marginTop: '4px' }}>↑ 3.5% vs last month</div>
+          <div style={{ color: 'var(--color-success)', fontSize: '12px', marginTop: '4px' }}>↑ 3.5% {t('reports_vs_last')}</div>
         </div>
         <div className="card">
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', marginBottom: '8px' }}>PRODUCTS IN MENU</div>
+          <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', marginBottom: '8px' }}>{t('reports_products_menu')}</div>
           <div style={{ fontSize: '28px', fontWeight: '800' }}>{products.length}</div>
           <div style={{ color: products.filter(p => p.status === 'active').length > 0 ? 'var(--color-success)' : 'var(--text-muted)', fontSize: '12px', marginTop: '4px' }}>
-            {products.filter(p => p.status === 'active').length} active
+            {products.filter(p => p.status === 'active').length} {t('reports_active')}
           </div>
         </div>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '24px', marginBottom: '24px' }}>
         <div className="card">
-          <h3 style={{ fontSize: '16px', fontWeight: '800', marginBottom: '20px' }}>Monthly Orders Trend</h3>
+          <h3 style={{ fontSize: '16px', fontWeight: '800', marginBottom: '20px' }}>{t('reports_monthly_trend')}</h3>
           <div style={{ height: '300px' }}>
             <Bar data={stackData} options={{ ...chartOptions, scales: { ...chartOptions.scales, x: { stacked: true }, y: { stacked: true } } }} />
           </div>
         </div>
         <div className="card">
-          <h3 style={{ fontSize: '16px', fontWeight: '800', marginBottom: '20px' }}>Revenue by Category</h3>
+          <h3 style={{ fontSize: '16px', fontWeight: '800', marginBottom: '20px' }}>{t('reports_revenue_category')}</h3>
           <div style={{ height: '300px' }}>
             <Doughnut data={categoryData} options={{ ...chartOptions, cutout: '65%' }} />
           </div>
@@ -113,25 +114,25 @@ const Reports = () => {
 
       <div className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px' }}>
-          <h3 style={{ fontSize: '16px', fontWeight: '800' }}>Product Performance</h3>
+          <h3 style={{ fontSize: '16px', fontWeight: '800' }}>{t('reports_product_perf')}</h3>
           <LuExternalLink style={{ cursor: 'pointer', color: 'var(--text-muted)' }} />
         </div>
         {topProducts.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
             <div style={{ fontSize: '32px', marginBottom: '8px' }}>📊</div>
-            No products added yet. Add products from the Products page to see performance data.
+            {t('reports_no_products')}
           </div>
         ) : (
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--border-color)', color: 'var(--text-muted)', fontSize: '12px' }}>
-                  <th style={{ padding: '16px' }}>Product</th>
-                  <th style={{ padding: '16px' }}>Category</th>
-                  <th style={{ padding: '16px' }}>Sold Today</th>
-                  <th style={{ padding: '16px' }}>Price</th>
-                  <th style={{ padding: '16px' }}>Margin</th>
-                  <th style={{ padding: '16px' }}>Status</th>
+                  <th style={{ padding: '16px' }}>{t('reports_product')}</th>
+                  <th style={{ padding: '16px' }}>{t('reports_category')}</th>
+                  <th style={{ padding: '16px' }}>{t('reports_sold_today')}</th>
+                  <th style={{ padding: '16px' }}>{t('reports_price')}</th>
+                  <th style={{ padding: '16px' }}>{t('reports_margin')}</th>
+                  <th style={{ padding: '16px' }}>{t('status')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -158,7 +159,9 @@ const Reports = () => {
                         }
                       </td>
                       <td style={{ padding: '16px' }}>
-                        <span className={`badge badge-${p.status === 'active' ? 'success' : 'danger'}`}>{p.status}</span>
+                        <span className={`badge badge-${p.status === 'active' ? 'success' : 'danger'}`}>
+                          {p.status === 'active' ? t('active') : t('inactive')}
+                        </span>
                       </td>
                     </tr>
                   );
